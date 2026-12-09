@@ -1,0 +1,9 @@
+neofetch
+paru-bin
+hermes-agent-bin
+protonup-qt
+spotify
+ungoogled-chromium-bin
+yay-bin
+zapzap
+wlogout

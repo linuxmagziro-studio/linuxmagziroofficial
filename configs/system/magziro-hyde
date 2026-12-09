@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Устанавливает официальные dotfiles HyDE для пользователя (один раз).
+# Запускается в фоне при первой загрузке, поэтому не блокирует вход.
+set -uo pipefail
+LOG=/var/log/magziro-hyde.log
+exec >>"$LOG" 2>&1
+echo "=== $(date) magziro-hyde"
+
+USER_NAME="$(head -n1 /etc/magziro/user 2>/dev/null)"
+[[ -n "$USER_NAME" ]] || { echo "нет /etc/magziro/user"; exit 1; }
+HOME_DIR="/home/$USER_NAME"
+FLAG=/var/lib/magziro/hyde-done
+mkdir -p /var/lib/magziro
+[[ -f "$FLAG" ]] && exit 0
+
+for _ in $(seq 1 60); do
+    ping -c1 -W3 github.com >/dev/null 2>&1 && break
+    sleep 5
+done
+ping -c1 -W3 github.com >/dev/null 2>&1 || { echo "нет сети"; exit 1; }
+
+SUDOERS=/etc/sudoers.d/99-magziro-hyde
+echo "$USER_NAME ALL=(ALL) NOPASSWD: ALL" > "$SUDOERS"
+chmod 440 "$SUDOERS"
+trap 'rm -f "$SUDOERS"' EXIT
+
+# Резервная копия рабочих конфигов, чтобы можно было вернуться.
+sudo -u "$USER_NAME" bash -c '
+    ts=$(date +%s)
+    mkdir -p "$HOME/.config/magziro/backups"
+    for d in hypr waybar kitty fish; do
+        [ -d "$HOME/.config/$d" ] && cp -a "$HOME/.config/$d" "$HOME/.config/magziro/backups/${d}-${ts}"
+    done
+' || true
+
+cloned=0
+for _ in 1 2 3; do
+    sudo -u "$USER_NAME" env GIT_TERMINAL_PROMPT=0 \
+        bash -c 'rm -rf "$HOME/HyDE"; git clone --depth 1 https://github.com/HyDE-Project/HyDE "$HOME/HyDE"' && { cloned=1; break; }
+    echo "повтор загрузки HyDE"
+    sleep 15
+done
+[[ $cloned -eq 1 ]] || { echo "не удалось скачать HyDE"; exit 1; }
+
+# -d install with noconfirm, -r restore dotfiles, -s services, -n no nvidia.
+# Флаги нужно передавать раздельно: install.sh не разбирает склеенные -irsn.
+# install.sh работает с set -e, а финальный read при EOF возвращает 1. Подаём
+# пустые строки, чтобы скрипт завершился успешно и не спрашивал про reboot.
+answers=$(mktemp)
+printf '\n%.0s' {1..500} >"$answers"
+sudo -u "$USER_NAME" env HOME="$HOME_DIR" myShell=fish getAur=yay \
+    bash -c 'cd "$HOME/HyDE/Scripts" && ./install.sh -d -r -s -n' <"$answers"
+rc=$?
+rm -f "$answers"
+
+# HyDE может включить другой дисплей-менеджер. Возвращаем greetd, чтобы вход работал.
+if [[ -f /usr/share/magziro/configs/system/greetd.toml ]]; then
+    install -Dm644 /usr/share/magziro/configs/system/greetd.toml /etc/greetd/config.toml
+fi
+systemctl disable --now gdm sddm ly lightdm lxdm 2>/dev/null || true
+systemctl enable greetd 2>/dev/null || true
+
+# Подключаем наши настройки и горячие клавиши к конфигурации HyDE.
+sudo -u "$USER_NAME" env HOME="$HOME_DIR" python3 - <<'PY' || true
+import sys
+sys.path.insert(0, "/usr/share/magziro/MagziroCustomer/src")
+try:
+    import settings
+    settings.apply(settings.load())
+except Exception as exc:
+    print("magziro integration failed:", exc)
+PY
+
+if [[ $rc -eq 0 ]] || [[ -f "$HOME_DIR/.local/share/hypr/hyde.lua" && -d "$HOME_DIR/.config/hyde" ]]; then
+    touch "$FLAG"
+    echo "HyDE установлен"
+else
+    echo "HyDE завершился с кодом $rc (настройки Magziro сохранены, попробуем при следующей загрузке)"
+fi

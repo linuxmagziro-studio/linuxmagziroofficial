@@ -1,0 +1,1 @@
+/home/alibi/Linux-Magziro/installer/target/release/magziro-installer: /home/alibi/Linux-Magziro/installer/src/../../branding/logo.txt /home/alibi/Linux-Magziro/installer/src/i18n.rs /home/alibi/Linux-Magziro/installer/src/install.rs /home/alibi/Linux-Magziro/installer/src/main.rs

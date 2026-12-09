@@ -1,0 +1,6 @@
+Настройки MagziroCustomer: theme.json, wallpaper, appearance.json, wallpapers/.
+Каталог ~/.config/magziro лежит на разделе /home и переживает перезагрузки,
+обновления и переустановку с сохранением /home.
+
+Резервные копии (тема, обои, конфиги, куки, браузер, файлы): ~/MagziroBackups
+Профили производительности: sudo magziro-optimize gaming|balanced|powersave

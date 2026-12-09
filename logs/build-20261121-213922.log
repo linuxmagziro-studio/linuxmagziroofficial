@@ -1,0 +1,17 @@
+[32m[magziro][0m Linux Magziro build — лог: /home/alibi/Linux-Magziro/logs/build-20261121-213922.log
+[32m[magziro][0m Проверка операционной системы сборщика
+[32m[magziro][0m Хост: CachyOS
+[32m[magziro][0m Проверка зависимостей сборки
+[32m[magziro][0m Подготовка профиля archiso (база: releng)
+10:bootmodes=('bios.syslinux' 'uefi.grub')
+[32m[magziro][0m Сборка установщика (Rust)
+[32m[magziro][0m Сборка нативных компонентов (asm / C / C++)
+make: вход в каталог «/home/alibi/Linux-Magziro/native»
+rm -rf build
+rm: невозможно удалить 'build/cpuid.o': Отказано в доступе
+rm: невозможно удалить 'build/magziro-cpuid': Отказано в доступе
+rm: невозможно удалить 'build/magziro-hwprobe': Отказано в доступе
+rm: невозможно удалить 'build/magziro-sysstat': Отказано в доступе
+make: *** [Makefile:35: clean] Ошибка 1
+make: выход из каталога «/home/alibi/Linux-Magziro/native»
+[31m[magziro] ОШИБКА:[0m сбой на строке 130 (команда: make -C "$ROOT/native" clean). Лог: /home/alibi/Linux-Magziro/logs/build-20261121-213922.log

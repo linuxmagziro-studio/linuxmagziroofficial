@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Start Hyprland in its own D-Bus session and retain compositor errors for login-loop diagnosis.
+set -u
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
+mkdir -p "$state_dir"
+log="$state_dir/magziro-session.log"
+printf '\n=== Magziro session started: %s ===\n' "$(date --iso-8601=seconds)" >>"$log"
+
+# HyDE задаёт HYPRLAND_CONFIG и окружение сессии через uwsm/activate. Без этого
+# Hyprland читал бы только ~/.config/hypr/hyprland.lua и не загружал hyde.lua.
+for env_dir in "$HOME/.config/uwsm/env.d" "$HOME/.config/uwsm/env-hyprland.d"; do
+    [ -d "$env_dir" ] || continue
+    for env_file in "$env_dir/"*.sh; do
+        [ -r "$env_file" ] && . "$env_file"
+    done
+done
+if [ -z "${HYDE_ACTIVATED:-}" ]; then
+    for activate in \
+        "$HOME/.local/lib/hyde/shell/activate" \
+        /usr/local/lib/hyde/shell/activate \
+        /usr/lib/hyde/shell/activate; do
+        if [ -r "$activate" ]; then
+            . "$activate"
+            break
+        fi
+    done
+fi
+
+# Не наследуем сокет чужого/завершившегося Wayland-сеанса и подпись старого
+# экземпляра: с ними клиенты и служебные окна Hyprland подключаются не туда.
+unset WAYLAND_DISPLAY WAYLAND_SOCKET DISPLAY HYPRLAND_INSTANCE_SIGNATURE
+
+printf 'HyDE: %s; config: %s\n' "${HYDE_MODE:-no}" "${HYPRLAND_CONFIG:-none}" >>"$log"
+
+launcher=(Hyprland)
+command -v start-hyprland >/dev/null 2>&1 && launcher=(start-hyprland --)
+
+if [[ -n "${HYPRLAND_CONFIG:-}" && -f "$HYPRLAND_CONFIG" ]]; then
+    exec dbus-run-session -- "${launcher[@]}" -c "$HYPRLAND_CONFIG" >>"$log" 2>&1
+fi
+exec dbus-run-session -- "${launcher[@]}" >>"$log" 2>&1

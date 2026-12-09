@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Facebook
+Comment=Open Facebook in the web browser
+Exec=xdg-open https://www.facebook.com
+Icon=internet-web-browser
+Categories=Network;
+Terminal=false

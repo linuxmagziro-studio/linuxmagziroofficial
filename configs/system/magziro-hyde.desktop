@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=HyDE Setup
+Comment=Set up the official HyDE desktop
+Exec=magziro-customer --page hyde
+Icon=preferences-desktop-theme
+Categories=Settings;System;
+Terminal=false

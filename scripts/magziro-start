@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Точка входа live-среды на tty1: заставка -> установщик.
+# Выход из установщика возвращает в root-shell для диагностики.
+setfont cyr-sun16 2>/dev/null || true
+if /usr/local/bin/magziro-splash; then
+    /usr/local/bin/magziro-installer
+    rc=$?
+    if [[ $rc -ne 0 ]]; then
+        printf '\nУстановщик завершился с кодом %s. Лог: /var/log/magziro-installer.log\n' "$rc"
+        command -v magziro-hwprobe >/dev/null && magziro-hwprobe
+    fi
+fi
+exec /bin/zsh -l

@@ -1,0 +1,11 @@
+grub
+efibootmgr
+btrfs-progs
+e2fsprogs
+dosfstools
+parted
+gptfdisk
+arch-install-scripts
+networkmanager
+iwd
+dialog

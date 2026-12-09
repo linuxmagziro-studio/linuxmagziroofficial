@@ -1,0 +1,32 @@
+[32m[magziro][0m Linux Magziro build — лог: /home/alibi/Linux-Magziro/logs/build-20261119-215833.log
+[32m[magziro][0m Проверка операционной системы сборщика
+[32m[magziro][0m Хост: CachyOS
+[32m[magziro][0m Проверка зависимостей сборки
+[32m[magziro][0m Подготовка профиля archiso (база: releng)
+10:bootmodes=('bios.syslinux' 'uefi.grub')
+[32m[magziro][0m Сборка установщика (Rust)
+[32m[magziro][0m Сборка нативных компонентов (asm / C / C++)
+make: вход в каталог «/home/alibi/Linux-Magziro/native»
+rm -rf build
+make: выход из каталога «/home/alibi/Linux-Magziro/native»
+make: вход в каталог «/home/alibi/Linux-Magziro/native»
+mkdir -p build
+as --64 -o build/cpuid.o asm/magziro-cpuid.S
+ld -s -o build/magziro-cpuid build/cpuid.o
+cc -O2 -Wall -Wextra -s -o build/magziro-hwprobe c/magziro-hwprobe.c
+g++ -O2 -std=c++17 -Wall -Wextra -s -o build/magziro-sysstat cpp/magziro-sysstat.cpp
+Собрано: magziro-cpuid magziro-hwprobe magziro-sysstat
+make: выход из каталога «/home/alibi/Linux-Magziro/native»
+make: вход в каталог «/home/alibi/Linux-Magziro/native»
+Собрано: magziro-cpuid magziro-hwprobe magziro-sysstat
+install -d "/home/alibi/Linux-Magziro/work/profile/airootfs/usr/share/magziro/bin"
+for b in build/magziro-cpuid build/magziro-hwprobe build/magziro-sysstat; do install -m755 $b "/home/alibi/Linux-Magziro/work/profile/airootfs/usr/share/magziro/bin/"; done
+make: выход из каталога «/home/alibi/Linux-Magziro/native»
+make: вход в каталог «/home/alibi/Linux-Magziro/native»
+Собрано: magziro-cpuid magziro-hwprobe magziro-sysstat
+install -d "/home/alibi/Linux-Magziro/work/profile/airootfs/usr/local/bin"
+for b in build/magziro-cpuid build/magziro-hwprobe build/magziro-sysstat; do install -m755 $b "/home/alibi/Linux-Magziro/work/profile/airootfs/usr/local/bin/"; done
+make: выход из каталога «/home/alibi/Linux-Magziro/native»
+[32m[magziro][0m Копирование файлов Magziro в airootfs
+find: «/home/alibi/Linux-Magziro/work/profile/airootfs/usr/share/magziro/MagziroCustomer»: Нет такого файла или каталога
+[31m[magziro] ОШИБКА:[0m сбой на строке 139 (команда: find "$A/usr/share/magziro/MagziroCustomer" -name __pycache__ -prune -exec rm -rf {} +). Лог: /home/alibi/Linux-Magziro/logs/build-20261119-215833.log

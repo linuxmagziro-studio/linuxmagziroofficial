@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=opencode
+Comment=Open source coding agent
+Exec=kitty -e opencode
+Icon=utilities-terminal
+Categories=Development;
+Terminal=false

@@ -1,0 +1,15 @@
+[Unit]
+Description=Install HyDE dotfiles for the Magziro user
+After=network-online.target magziro-firstboot.service
+Wants=network-online.target
+ConditionPathExists=!/var/lib/magziro/hyde-done
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/magziro-hyde
+Nice=10
+IOSchedulingClass=idle
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

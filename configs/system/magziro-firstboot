@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Первый запуск установленной системы: собирает AUR-пакеты и ставит Hermes Agent.
+# makepkg нельзя запускать от root, поэтому сборка идёт от имени пользователя.
+# При сбое флаг не ставится — попытка повторится при следующей загрузке.
+set -uo pipefail
+LOG=/var/log/magziro-firstboot.log
+exec >>"$LOG" 2>&1
+echo "=== $(date) firstboot"
+command -v magziro-cpuid >/dev/null && magziro-cpuid      # ассемблер
+command -v magziro-hwprobe >/dev/null && magziro-hwprobe   # C
+
+USER_NAME="$(head -n1 /etc/magziro/user)"
+USER_HOME="$(getent passwd "$USER_NAME" | cut -d: -f6)"
+FLAG=/var/lib/magziro/firstboot-done
+mkdir -p /var/lib/magziro
+[[ -n "$USER_HOME" && -d "$USER_HOME" ]] || { echo "домашний каталог $USER_NAME не найден"; exit 1; }
+
+SUDOERS=/etc/sudoers.d/99-magziro-firstboot
+echo "$USER_NAME ALL=(ALL) NOPASSWD: ALL" > "$SUDOERS"
+chmod 440 "$SUDOERS"
+trap 'rm -f "$SUDOERS"' EXIT
+
+ok=1
+aur_online=0
+for _ in $(seq 1 12); do
+    if ping -c1 -W3 aur.archlinux.org >/dev/null 2>&1; then
+        aur_online=1
+        break
+    fi
+    sleep 5
+done
+
+build_aur() {
+    local pkg="$1" dir
+    dir="$(sudo -u "$USER_NAME" mktemp -d)"
+    sudo -u "$USER_NAME" git clone --depth 1 "https://aur.archlinux.org/$pkg.git" "$dir/$pkg" || return 1
+    (cd "$dir/$pkg" && sudo -u "$USER_NAME" makepkg -si --noconfirm --needed)
+    local rc=$?
+    rm -rf "$dir"
+    return $rc
+}
+
+if [[ $aur_online -eq 1 ]]; then
+    command -v yay  >/dev/null || build_aur yay-bin  || ok=0
+    command -v paru >/dev/null || build_aur paru-bin || ok=0
+
+    if command -v yay >/dev/null; then
+        while read -r pkg; do
+            [[ -z "$pkg" || "$pkg" == yay-bin || "$pkg" == paru-bin ]] && continue
+            pacman -Qq "$pkg" >/dev/null 2>&1 && continue
+            sudo -u "$USER_NAME" yay -S --needed --noconfirm "$pkg" || { echo "не удалось: $pkg"; ok=0; }
+        done < /etc/magziro/aur.txt
+    fi
+else
+    echo "AUR не отвечает; пакеты из AUR будут повторены при следующей загрузке"
+    ok=0
+fi
+
+# Hermes Agent publishes an official Linux installer and installs as the user.
+if [[ ! -x "$USER_HOME/.local/bin/hermes" ]]; then
+    sudo -u "$USER_NAME" env HOME="$USER_HOME" bash -lc \
+        'set -o pipefail; curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --channel stable --non-interactive --skip-browser --skip-computer-use' \
+        || { echo "не удалось установить Hermes Agent"; ok=0; }
+fi
+
+# Оптимизация и профиль производительности
+systemctl daemon-reload >/dev/null 2>&1 || true
+for svc in earlyoom.service irqbalance.service power-profiles-daemon.service magziro-optimize.service; do
+    systemctl enable --now "$svc" >/dev/null 2>&1 || true
+done
+magziro-optimize apply >/dev/null 2>&1 || true
+
+# Официальные dotfiles HyDE ставит отдельный сервис magziro-hyde.service.
+# nohup из этого юнита бесполезен: systemd убивает дочерние процессы вместе
+# с cgroup firstboot после завершения основного процесса.
+
+if [[ $ok -eq 1 ]]; then
+    touch "$FLAG"
+    echo "firstboot завершён"
+else
+    echo "firstboot завершён с ошибками, повтор при следующей загрузке"
+fi

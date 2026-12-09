@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=HyDE Customization
+Comment=Themes, wallpapers, appearance and system settings
+Exec=magziro-customer
+Icon=preferences-desktop-theme
+Categories=Settings;System;
+Terminal=false
