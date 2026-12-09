@@ -1,93 +1,88 @@
 # Linux Magziro
 
-Дистрибутив на базе Arch Linux: Hyprland + Quickshell, Waybar как дополнительная панель,
-собственный TUI-установщик (Rust), приложение MagziroCustomer (Python/Qt), GRUB-тема, Kitty + Fish.
+An Arch Linux-based distribution featuring Hyprland + Quickshell, Waybar as an additional panel, a custom TUI installer (Rust), the MagziroCustomer application (Python/Qt), a GRUB theme, and Kitty + Fish.
 
-## Языки проекта
+## Project Languages
 
-| Язык | Где | Что делает |
+| Language | Location | Purpose |
 |---|---|---|
-| Rust | `installer/` | TUI-установщик |
-| Python | `applications/MagziroCustomer/` | приложение настройки (Qt) |
-| QML | `desktop/quickshell/shell.qml` | панель и оболочка рабочего стола |
-| C | `native/c/magziro-hwprobe.c` | UEFI/BIOS, RAM, диски (для диагностики и журнала) |
-| C++ | `native/cpp/magziro-sysstat.cpp` | CPU/RAM/температура в JSON для панели Quickshell |
-| Assembly | `native/asm/magziro-cpuid.S` | вендор и модель CPU через CPUID, без libc |
+| Rust | `installer/` | TUI installer |
+| Python | `applications/MagziroCustomer/` | Settings application (Qt) |
+| QML | `desktop/quickshell/shell.qml` | Desktop panel and shell |
+| C | `native/c/magziro-hwprobe.c` | UEFI/BIOS, RAM, and disks (for diagnostics and logging) |
+| C++ | `native/cpp/magziro-sysstat.cpp` | CPU/RAM/temperature in JSON for the Quickshell panel |
+| Assembly | `native/asm/magziro-cpuid.S` | CPU vendor and model via CPUID, without libc |
 
-Нативные утилиты собираются `make -C native`; `build.sh` делает это сам и кладёт их в `/usr/local/bin` live-системы и установленной ОС.
+Native utilities are built via `make -C native`; `build.sh` runs this automatically and places them into `/usr/local/bin` on both the live system and the installed OS.
 
-## Сборка
+## Building
 
-На Arch Linux или CachyOS (нужны root/sudo и интернет):
+On Arch Linux or CachyOS (requires root/sudo and an internet connection):
 
 ```bash
 chmod +x build.sh
 ./build.sh
 ```
 
-Результат: `output/magziro-linux-gpl-x64-x86.iso`. Логи: `logs/`. Повторный запуск безопасен.
-Проверка в QEMU: `scripts/test-vm.sh`.
+Output: `output/magziro-linux-gpl-x64-x86.iso`. Logs: `logs/`. Re-running the build is safe. Test in QEMU: `scripts/test-vm.sh`.
 
-## Горячие клавиши
+## Keyboard Shortcuts
 
-| Клавиши | Действие |
+| Keys | Action |
 |---|---|
-| Win (нажать и отпустить) | меню приложений |
-| Win+1 … Win+6 | переключить рабочий стол (Workspace); Win+Shift+цифра — перенести окно |
-| Win+C | закрыть окно |
-| Win+Z | открыть настройки тем и обоев |
-| Win+V | история буфера обмена (поиск, ↑/↓, Enter или клик — вставить, ПКМ — удалить) |
-| Ctrl+C / Ctrl+V | копировать / вставить (в kitty Ctrl+C без выделения = прерывание, Ctrl+Shift+C/V тоже работают) |
-| Win+Space | меню приложений |
-| Win+Shift+Space | окно плавающее / тайловое (раньше было Win+V) |
-| Win+Enter или Win+T | Kitty (терминал) |
-| Win+E / B | файлы / браузер |
-| Win+Q / F | закрыть окно / полный экран |
-| Win+N / S | уведомления / быстрые настройки |
-| PrintScreen | скриншот области; Shift — весь экран; Ctrl — в буфер; Win+PrintScreen — запись видео |
+| Win (press and release) | Application menu |
+| Win+1 … Win+6 | Switch workspace; Win+Shift+number — move window |
+| Win+C | Close window |
+| Win+Z | Open theme and wallpaper settings |
+| Win+V | Clipboard history (search, ↑/↓, Enter or click to paste, right-click to delete) |
+| Ctrl+C / Ctrl+V | Copy / paste (in Kitty, Ctrl+C without selection = interrupt; Ctrl+Shift+C/V also work) |
+| Win+Space | Application menu |
+| Win+Shift+Space | Toggle floating / tiled window (previously Win+V) |
+| Win+Enter or Win+T | Kitty (terminal) |
+| Win+E / B | File manager / browser |
+| Win+Q / F | Close window / fullscreen |
+| Win+N / S | Notifications / quick settings |
+| PrintScreen | Area screenshot; Shift — full screen; Ctrl — to clipboard; Win+PrintScreen — screen recording |
 | Win+G | Steam |
-| Win+O | opencode (в терминале) |
-| Win+I | Gaming / оптимизация |
-| Win+A | Magziro Store (поиск и установка из Arch + AUR) |
-| Win+D | настройки мониторов |
-| Win+Shift+M | диспетчер задач (Mission Center) |
-| Win+Shift+D | nwg-displays (перетаскивание мониторов) |
+| Win+O | opencode (in terminal) |
+| Win+I | Gaming / optimization |
+| Win+A | Magziro Store (search and install from Arch + AUR) |
+| Win+D | Display settings |
+| Win+Shift+M | Task manager (Mission Center) |
+| Win+Shift+D | nwg-displays (drag-and-drop monitor arrangement) |
 
-Файл `~/.config/hypr/hyprland.lua` принадлежит пользователю, бинды можно менять. HyDE подключается автоматически.
+The `~/.config/hypr/hyprland.lua` file belongs to the user, so keybindings can be customized. HyDE is integrated automatically.
 
-## Возможности MagziroCustomer
+## MagziroCustomer Features
 
-| Раздел | Что делает |
+| Section | Description |
 |---|---|
-| Themes | 3 темы, сохранение/загрузка темы в JSON |
-| Wallpapers | встроенные и свои обои, загрузка PNG/JPEG/WebP по HTTPS, swww |
-| Appearance | цвет акцента, шрифт, прозрачность, скругления, отступы, анимации |
-| Display | «книга» / «альбом» / перевёрнутые режимы, разрешение, Гц, масштаб, перетаскивание мониторов на схеме, wdisplays |
-| Gaming | Steam, Lutris, Wine, Proton, Gamescope, btop++, Mission Center, opencode, профили производительности |
-| Store | поиск пакетов в официальных репозиториях и AUR, установка в терминале |
-| Backup | тема/обои, конфиги, куки и данные браузеров, документы и файлы, весь /home |
-| HyDE | запуск официального установщика HyDE по запросу |
-| System | железо, RAM, обновления, запуск btop и диспетчера задач |
+| Themes | 3 themes, save/load theme as JSON |
+| Wallpapers | Built-in and custom wallpapers, download PNG/JPEG/WebP via HTTPS, `swww` |
+| Appearance | Accent color, font, transparency, border radius, gaps, animations |
+| Display | Portrait / landscape / inverted modes, resolution, refresh rate (Hz), scaling, drag-and-drop monitor layout, `wdisplays` |
+| Gaming | Steam, Lutris, Wine, Proton, Gamescope, btop++, Mission Center, opencode, performance profiles |
+| Store | Search packages in official repositories and AUR, install in terminal |
+| Backup | Theme/wallpapers, configs, browser cookies and data, documents and files, entire `/home` |
+| HyDE | Launch the official HyDE installer on demand |
+| System | Hardware info, RAM, updates, launch `btop` and task manager |
 
-## Игры и оптимизация
+## Gaming and Optimization
 
-В систему включены: `steam`, `lutris`, `wine`, `wine-mono`, `wine-gecko`, `telegram-desktop`, `waybar`,
-`winetricks`, `protontricks`, `gamescope`, `gamemode`, `mangohud`, `vkd3d`,
-`btop`, `mission-center`, `opencode`, `protonup-qt` (AUR), `nwg-displays`, `wdisplays`.
+Pre-installed packages: `steam`, `lutris`, `wine`, `wine-mono`, `wine-gecko`, `telegram-desktop`, `waybar`, `winetricks`, `protontricks`, `gamescope`, `gamemode`, `mangohud`, `vkd3d`, `btop`, `mission-center`, `opencode`, `protonup-qt` (AUR), `nwg-displays`, `wdisplays`.
 
-Профили производительности:
+Performance profiles:
 
 ```bash
-sudo magziro-optimize gaming     # максимальная производительность
-sudo magziro-optimize balanced   # сбалансированный (по умолчанию)
-sudo magziro-optimize powersave  # экономия энергии
+sudo magziro-optimize gaming     # maximum performance
+sudo magziro-optimize balanced   # balanced (default)
+sudo magziro-optimize powersave  # power saving
 magziro-optimize status
 ```
 
-Профиль применяется сразу и при каждой загрузке (`magziro-optimize.service`).
-Zram (сжатый swap в RAM) и `earlyoom` включены по умолчанию.
+The selected profile is applied immediately and on every boot (`magziro-optimize.service`). Zram (compressed swap in RAM) and `earlyoom` are enabled by default.
 
-## Резервные копии
+## Backups
 
 ```bash
 magziro-backup create --theme --configs --browser --files
@@ -97,36 +92,29 @@ magziro-backup restore ~/MagziroBackups/magziro-backup-XXXX.tar.zst
 magziro-backup restore-apps
 ```
 
-Копии лежат в `~/MagziroBackups` (формат `.tar.zst`) и не затрагиваются
-обновлением или переустановкой с сохранением /home. Cookies и активные сессии
-входят в Browser копию — не передавайте эти архивы другим людям.
+Backups are stored in `~/MagziroBackups` (`.tar.zst` format) and remain untouched during system updates or reinstallations that preserve `/home`. Cookies and active sessions are included in the Browser backup—do not share these archives with others.
 
-## Что сохраняется между перезагрузками, обновлениями и переустановкой
+## Data Persistence Across Reboots, Updates, and Reinstallations
 
-| Данные | Где лежат | Как сохраняются |
+| Data | Location | How It Is Preserved |
 |---|---|---|
-| Cookies, веб-данные и профили Firefox/Chromium | `~/.mozilla`, `~/.config/chromium` | сохраняются в отдельном разделе `/home`; копируются через Backup → Browser |
-| Файлы пользователя, конфиги | `/home/<user>` | отдельный раздел `magziro-home` (Btrfs-субтом `@home`) |
-| Настройки MagziroCustomer | `~/.config/magziro/` | атомарная запись JSON, читается Hyprland и Quickshell |
-| Раскладка мониторов | `~/.config/hypr/monitors.lua` | пишет раздел Display, читается Hyprland |
-| Резервные копии | `~/MagziroBackups/` | tar.zst: тема, обои, конфиги, cookies, веб-данные, браузер, файлы |
-| Список приложений | `~/.local/share/magziro/installed-packages.txt` | создаётся через Backup → Applications или `--all`; устанавливается из Arch/AUR через Restore apps |
-| Снимки системы и /home | `/.snapshots`, `/home/.snapshots` | Snapper, таймеры включены (только Btrfs) |
+| Cookies, web data, and Firefox/Chromium profiles | `~/.mozilla`, `~/.config/chromium` | Stored on a separate `/home` partition; backed up via Backup → Browser |
+| User files and configs | `/home/<user>` | Separate `magziro-home` partition (Btrfs subvolume `@home`) |
+| MagziroCustomer settings | `~/.config/magziro/` | Atomic JSON writes, read by Hyprland and Quickshell |
+| Monitor layout | `~/.config/hypr/monitors.lua` | Written by the Display section, read by Hyprland |
+| Backups | `~/MagziroBackups/` | `tar.zst`: theme, wallpapers, configs, cookies, web data, browser, files |
+| Application list | `~/.local/share/magziro/installed-packages.txt` | Created via Backup → Applications or `--all`; reinstalled from Arch/AUR via Restore apps |
+| System and `/home` snapshots | `/.snapshots`, `/home/.snapshots` | Snapper, timers enabled (Btrfs only) |
 
-Установщик делит диск на ESP/bios_boot, `magziro-root` и `magziro-home`.
-При переустановке на тот же диск выберите «Сохранить существующий /home»: таблица разделов
-и `/home` не затрагиваются, форматируются только `/` и ESP. Пользователь создаётся с UID 1000,
-чтобы права на прежние файлы совпали (используйте то же имя пользователя).
+The installer partitions the disk into `ESP`/`bios_boot`, `magziro-root`, and `magziro-home`. When reinstalling onto the same drive, select "Preserve existing /home": the partition table and `/home` remain untouched, and only `/` and `ESP` are formatted. The user is created with UID 1000 so file permissions match previous files (use the same username).
 
-## Известные ограничения
+## Known Limitations
 
-- ISO и установка проверены в VM автором исходников: проверка на вашей машине обязательна.
-- Legacy-BIOS при загрузке ISO идёт через syslinux (archiso не поддерживает GRUB для BIOS);
-  на диск GRUB ставится и для BIOS, и для UEFI.
-- Dock не реализован.
-- Официальные Arch-пакеты устанавливаются во время установки системы. AUR-пакеты (yay, paru, ungoogled-chromium, Spotify, ZapZap, ProtonUp-Qt) и Hermes Agent начинают устанавливаться службой `magziro-firstboot` после запуска экрана входа и требуют интернет. Журнал: `/var/log/magziro-firstboot.log`.
-- Hyprland запускается в отдельной D-Bus-сессии. Ошибки запуска записываются в `~/.local/state/magziro-session.log`.
-- Кнопка HyDE запускает официальный upstream installer по запросу; он может менять Hyprland,
-  оболочку входа и загрузчик. Сначала сохраните конфиги через Backup.
-- Имена пакетов NVIDIA legacy в AUR (`nvidia-580xx-*`) нужно сверить перед релизом.
-- Нативные компоненты (asm/C/C++) собраны и запущены в тестовой среде, но не проверены внутри ISO.
+- The ISO and installation have only been tested in a VM by the source author: testing on your own hardware is mandatory.
+- Legacy BIOS booting on the ISO uses `syslinux` (`archiso` does not support GRUB for BIOS); on the installed drive, GRUB is installed for both BIOS and UEFI.
+- A dock is not implemented.
+- Official Arch packages are installed during the OS installation phase. AUR packages (`yay`, `paru`, `ungoogled-chromium`, Spotify, ZapZap, ProtonUp-Qt) and Hermes Agent begin installing via the `magziro-firstboot` service after the login screen starts and require an internet connection. Log: `/var/log/magziro-firstboot.log`.
+- Hyprland runs in a separate D-Bus session. Startup errors are logged to `~/.local/state/magziro-session.log`.
+- The HyDE button launches the official upstream installer on demand; it may modify Hyprland, the display manager, and the bootloader. Back up your configs via Backup first.
+- Legacy NVIDIA package names in the AUR (`nvidia-580xx-*`) need to be verified prior to release.
+- Native components (asm/C/C++) have been compiled and run in a test environment, but have not yet been verified inside the ISO.
